@@ -1201,12 +1201,6 @@ body.no-scroll {
     color: var(--color-text-muted);
 }
 
-.contact__item .contact__perk {
-    margin-top: 0.25rem;
-    font-weight: 700;
-    color: #C2410C;
-}
-
 .contact__item a:hover {
     color: var(--color-accent);
     text-decoration: underline;
