@@ -290,14 +290,6 @@ const Catalogo = (() => {
             seleccionarLinea("todos");
         });
 
-        // Accesos rápidos por línea (hero)
-        document.querySelectorAll("[data-filtrar]").forEach(enlace => {
-            enlace.addEventListener("click", () => {
-                limpiarBusqueda();
-                seleccionarLinea(enlace.dataset.filtrar);
-            });
-        });
-
         // El botón del nombre cubre toda la tarjeta
         grid.addEventListener("click", evento => {
             const boton = evento.target.closest(".product-card__open");
