@@ -187,14 +187,7 @@ const Catalogo = (() => {
 
         detalle.cerrar.addEventListener("click", () => detalle.ventana.close());
 
-        // Clic en el fondo oscuro (debe empezar y terminar fuera de la ventana)
-        let presionadoEnFondo = false;
-        detalle.ventana.addEventListener("pointerdown", evento => {
-            presionadoEnFondo = evento.target === detalle.ventana;
-        });
-        detalle.ventana.addEventListener("click", evento => {
-            if (presionadoEnFondo && evento.target === detalle.ventana) detalle.ventana.close();
-        });
+        cerrarAlPulsarFondo(detalle.ventana);
 
         // Se dispara con cualquier forma de cierre, incluida la tecla Escape
         detalle.ventana.addEventListener("close", () => {

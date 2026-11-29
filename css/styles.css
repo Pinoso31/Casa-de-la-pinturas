@@ -1398,6 +1398,97 @@ body.no-scroll {
     color: #94A3B8;
 }
 
+.footer__legal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.25rem 2rem;
+}
+
+.footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 1.5rem;
+}
+
+.footer__link {
+    padding: 0.5rem 0;
+    font: inherit;
+    color: #CBD5E1;
+    background: none;
+    border: none;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.footer__link:hover {
+    color: #FFFFFF;
+}
+
+/* Textos legales: reutilizan la ventana .detail del detalle de producto */
+.legal {
+    width: min(680px, calc(100% - 2rem));
+}
+
+.legal__header {
+    padding: 1.4rem 4.5rem 1rem 2rem;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.legal__header h2 {
+    font-size: 1.4rem;
+    font-weight: 800;
+    line-height: 1.25;
+    color: var(--color-primary);
+}
+
+.legal__header p {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+}
+
+.legal__body {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 1.25rem 2rem 1.75rem;
+    overflow-wrap: break-word;
+}
+
+.legal__body:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: -3px;
+}
+
+.legal__body h3 {
+    margin: 1.35rem 0 0.35rem;
+    font-size: 1.05rem;
+    color: var(--color-primary);
+}
+
+.legal__body h3:first-child {
+    margin-top: 0;
+}
+
+.legal__body p + p,
+.legal__body ul + p {
+    margin-top: 0.6rem;
+}
+
+.legal__body ul {
+    margin-top: 0.5rem;
+    padding-left: 1.2rem;
+    list-style: disc;
+}
+
+.legal__body a {
+    color: var(--color-primary);
+    text-decoration: underline;
+}
+
 /* ==========================================================================
    9. PANEL DE PRE-COTIZACIÓN
    ========================================================================== */
@@ -1801,6 +1892,18 @@ body.no-scroll {
 
     .detail__actions .qty__input {
         width: 40px;
+    }
+
+    .legal__header {
+        padding: 1.15rem 4rem 0.85rem 1.25rem;
+    }
+
+    .legal__header h2 {
+        font-size: 1.2rem;
+    }
+
+    .legal__body {
+        padding: 1rem 1.25rem 1.5rem;
     }
 }
 

@@ -19,6 +19,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     configurarEfectosScroll();
     configurarAnimacionesScroll();
     actualizarAnioFooter();
+    configurarVentanasLegales();
 
     const productos = await Catalogo.iniciar();
     if (productos) Carrito.iniciar(productos);
@@ -174,6 +175,44 @@ function configurarAnimacionesScroll() {
     });
 
     elementosAnimables.forEach(el => observador.observe(el));
+}
+
+/**
+ * Cierra una ventana al pulsar el fondo oscuro
+ * (el clic debe empezar y terminar fuera de ella)
+ */
+function cerrarAlPulsarFondo(ventana) {
+    let presionadoEnFondo = false;
+    ventana.addEventListener("pointerdown", evento => {
+        presionadoEnFondo = evento.target === ventana;
+    });
+    ventana.addEventListener("click", evento => {
+        if (presionadoEnFondo && evento.target === ventana) ventana.close();
+    });
+}
+
+/**
+ * Abre los textos legales desde el pie de página
+ */
+function configurarVentanasLegales() {
+    document.querySelectorAll("[data-ventana]").forEach(boton => {
+        const ventana = document.getElementById(boton.dataset.ventana);
+
+        boton.addEventListener("click", () => {
+            document.body.classList.add("no-scroll");
+            ventana.showModal();
+            ventana.querySelector(".legal__body").scrollTop = 0;
+        });
+
+        ventana.querySelector(".detail__close").addEventListener("click", () => ventana.close());
+        cerrarAlPulsarFondo(ventana);
+
+        // Se dispara con cualquier forma de cierre, incluida la tecla Escape
+        ventana.addEventListener("close", () => {
+            document.body.classList.remove("no-scroll");
+            boton.focus({ preventScroll: true });
+        });
+    });
 }
 
 /**
