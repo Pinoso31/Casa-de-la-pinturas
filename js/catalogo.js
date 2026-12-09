@@ -224,38 +224,46 @@ const Catalogo = (() => {
 
     /* ----------------------------- Skeleton loader ------------------------ */
 
-    // La búsqueda es inmediata: la pausa evita que los resultados salten con
-    // cada letra y deja ver las tarjetas de carga
-    const ESPERA_BUSQUEDA = 350;
-    let temporizadorBusqueda;
+    // Filtrar es inmediato: estas pausas (ms) dejan ver las tarjetas de carga
+    const ESPERA = { inicial: 300, categoria: 250, busqueda: 350 };
+    let temporizadorCarga;
 
-    function crearEsqueleto() {
-        document.getElementById("catalog-skeleton").innerHTML = `
-            <div class="skeleton-card">
-                <div class="skeleton skeleton-card__image"></div>
-                <div class="skeleton skeleton-card__title"></div>
+    /**
+     * Añade tarjetas de carga a una rejilla. Reutilizan las clases de la tarjeta
+     * real y el nombre va invisible, así miden lo mismo y nada salta al cambiar.
+     */
+    function renderizarEsqueletos(contenedor, cantidad, titulos = []) {
+        const tarjetas = Array.from({ length: cantidad }, (_, i) => `
+            <div class="skeleton-card" aria-hidden="true">
+                <div class="product-card__image-box skeleton"></div>
+                <div class="product-card__title">
+                    <span class="skeleton-card__text skeleton">${escaparHTML(titulos[i] || "Producto")}</span>
+                </div>
             </div>
-        `.repeat(6);
+        `);
+        contenedor.insertAdjacentHTML("beforeend", tarjetas.join(""));
     }
 
-    function alternarEsqueleto(visible) {
-        document.getElementById("catalog-skeleton").hidden = !visible;
-        document.getElementById("products-grid").hidden = visible;
+    /** Cambia entre las tarjetas de carga y los productos ya filtrados */
+    function alternarCarga(cargando) {
+        const grid = document.getElementById("products-grid");
+        grid.querySelectorAll(".skeleton-card").forEach(tarjeta => tarjeta.remove());
+        grid.classList.toggle("is-loading", cargando);
+        grid.setAttribute("aria-busy", String(cargando));
     }
 
-    /** Muestra las tarjetas de carga y ejecuta la búsqueda al dejar de escribir */
-    function programarBusqueda(buscar) {
-        clearTimeout(temporizadorBusqueda);
-        alternarEsqueleto(true);
-        document.getElementById("catalog-empty").hidden = true;
-        document.getElementById("catalog-count").textContent = "Buscando…";
-        temporizadorBusqueda = setTimeout(buscar, ESPERA_BUSQUEDA);
+    /** Muestra el total de resultados y, si no hay, el estado vacío */
+    function mostrarResultado(cantidad) {
+        alternarCarga(false);
+        document.getElementById("catalog-count").textContent =
+            cantidad === 1 ? "1 producto" : `${cantidad} productos`;
+        document.getElementById("catalog-empty").hidden = cantidad > 0;
     }
 
-    function aplicarFiltros() {
-        // Una pestaña o "Ver todo" adelantan la búsqueda pendiente
-        clearTimeout(temporizadorBusqueda);
-        alternarEsqueleto(false);
+    /** Filtra las tarjetas; con `espera` muestra antes las tarjetas de carga */
+    function aplicarFiltros(espera = 0, mensaje = "Cargando…") {
+        // Cancela la carga anterior: solo se publica el último cambio
+        clearTimeout(temporizadorCarga);
 
         const deLaLinea = grupos.filter(g => estado.linea === "todos" || g.linea.id === estado.linea);
         const resultado = Buscador.buscar(deLaLinea, estado.busqueda);
@@ -273,20 +281,28 @@ const Catalogo = (() => {
             tarjeta.dataset.codigo = preferido ? preferido.cve_art : "";
         });
 
-        const visibles = resultado.size;
-        document.getElementById("catalog-count").textContent =
-            visibles === 1 ? "1 producto" : `${visibles} productos`;
-        document.getElementById("catalog-empty").hidden = visibles > 0;
+        if (!espera) {
+            mostrarResultado(resultado.size);
+            return;
+        }
+
+        alternarCarga(true);
+        document.getElementById("catalog-count").textContent = mensaje;
+        document.getElementById("catalog-empty").hidden = true;
+        // Tantas tarjetas de carga como productos van a aparecer
+        const titulos = grupos.filter(g => resultado.has(g)).map(g => g.descripcion);
+        renderizarEsqueletos(document.getElementById("products-grid"), titulos.length || 3, titulos);
+        temporizadorCarga = setTimeout(() => mostrarResultado(resultado.size), espera);
     }
 
-    function seleccionarLinea(idLinea) {
+    function seleccionarLinea(idLinea, espera, mensaje) {
         estado.linea = idLinea;
         document.querySelectorAll("#catalog-tabs button").forEach(boton => {
             const activo = boton.dataset.linea === idLinea;
             boton.classList.toggle("is-active", activo);
             boton.setAttribute("aria-pressed", String(activo));
         });
-        aplicarFiltros();
+        aplicarFiltros(espera, mensaje);
     }
 
     function limpiarBusqueda() {
@@ -306,7 +322,7 @@ const Catalogo = (() => {
 
         document.getElementById("catalog-tabs").addEventListener("click", evento => {
             const boton = evento.target.closest("button[data-linea]");
-            if (boton) seleccionarLinea(boton.dataset.linea);
+            if (boton) seleccionarLinea(boton.dataset.linea, ESPERA.categoria);
         });
 
         document.getElementById("catalog-search").addEventListener("input", evento => {
@@ -317,13 +333,11 @@ const Catalogo = (() => {
                 return;
             }
             // Al escribir se busca en todo el catálogo; luego una pestaña puede acotar
-            programarBusqueda(() => {
-                if (estado.linea !== "todos") {
-                    seleccionarLinea("todos");
-                } else {
-                    aplicarFiltros();
-                }
-            });
+            if (estado.linea !== "todos") {
+                seleccionarLinea("todos", ESPERA.busqueda, "Buscando…");
+            } else {
+                aplicarFiltros(ESPERA.busqueda, "Buscando…");
+            }
         });
 
         document.getElementById("catalog-reset").addEventListener("click", () => {
@@ -355,10 +369,9 @@ const Catalogo = (() => {
         grid.innerHTML = grupos.map(crearTarjeta).join("");
 
         crearPestanas();
-        crearEsqueleto();
         configurarDetalle();
         configurarEventos();
-        seleccionarLinea("todos");
+        seleccionarLinea("todos", ESPERA.inicial);
 
         return productos;
     }

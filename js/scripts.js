@@ -68,16 +68,26 @@ function listaRespaldos(articulo) {
  * Si una foto de internet no carga, prueba la siguiente de su lista
  */
 function configurarRespaldoImagenes() {
-    // El evento "error" no se propaga: se escucha en la fase de captura
+    // "load" y "error" no se propagan: se escuchan en la fase de captura
+    document.addEventListener("load", evento => revelarImagen(evento.target), true);
     document.addEventListener("error", evento => {
         const imagen = evento.target;
         if (!imagen.matches || !imagen.matches("img[data-respaldo]")) return;
 
         const [siguiente, ...resto] = imagen.dataset.respaldo.split(" ").filter(Boolean);
-        if (!siguiente) return;
+        // Sin más respaldos que probar: se retira la carga de todos modos
+        if (!siguiente) return revelarImagen(imagen);
         imagen.dataset.respaldo = resto.join(" ");
         imagen.src = siguiente;
     }, true);
+}
+
+/**
+ * Quita el efecto de carga de la foto de una tarjeta
+ */
+function revelarImagen(imagen) {
+    if (!imagen.matches || !imagen.matches(".product-card__image")) return;
+    imagen.parentElement.classList.add("is-loaded");
 }
 
 /**
