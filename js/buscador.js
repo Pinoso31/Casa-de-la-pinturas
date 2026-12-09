@@ -27,7 +27,8 @@ const Buscador = (() => {
         "Anticorrosivo": "pintura metal hierro",
         "Brochas": "pulgadas",
         "Felpas": "pulgadas rodillo",
-        "Accesorios": "extensiones extensor rodillo"
+        "Accesorios": "extensiones extensor rodillo",
+        "Masking Tape": "cinta enmascarar"
     };
 
     // Igual que las anteriores, según una palabra del nombre

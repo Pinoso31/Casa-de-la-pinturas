@@ -13,7 +13,8 @@ const Catalogo = (() => {
         { id: "especialidades", valor: "Especialidades" },
         { id: "brochas", valor: "Brochas" },
         { id: "felpas", valor: "Felpas" },
-        { id: "accesorios", valor: "Accesorios" }
+        { id: "accesorios", valor: "Accesorios" },
+        { id: "masking", valor: "Masking Tape" }
     ];
 
     const estado = { linea: "todos", busqueda: "" };

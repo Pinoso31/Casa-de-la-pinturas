@@ -44,7 +44,8 @@ const PRODUCTOS_SAE = (() => {
         "Especialidades": "assets/productos/vinilica.svg",
         "Brochas": "assets/productos/brocha.svg",
         "Felpas": "assets/productos/felpa.svg",
-        "Accesorios": "assets/productos/felpa.svg"
+        "Accesorios": "assets/productos/felpa.svg",
+        "Masking Tape": "assets/productos/felpa.svg"
     };
 
     const oficial = ruta => `https://www.pinturasmodelo.com/images/productos/${ruta}`;
@@ -344,7 +345,28 @@ const PRODUCTOS_SAE = (() => {
         "801": oficial("felpas/expert/WEB-FELPA-EXPERT-ANTIGOTEO-1-2-PLG-X-9-PLG.png")
     };
 
-    /* ------------------------------ Accesorios ------------------------------ */
+    /* ------------------------- Productos de Expert --------------------------
+       Datos y fotos de farbeint.com.
+       ---------------------------------------------------------------------- */
+
+    const farbe = ruta => `https://www.farbeint.com/images/productos/${ruta}.jpg`;
+
+    // La medida va en el nombre y también como única opción del detalle
+    function articuloExpert({ categoria, nombre, medida, codigo, cve = codigo, uso, beneficios = [], foto }) {
+        return {
+            ...datosComunes({ nombre: `${nombre} ${medida}`, categoria, marcaNombre: "Expert", uso, beneficios }),
+            cve_art: cve,
+            codigo,
+            presentacion: medida,
+            etiqueta: "Medida",
+            orden: 0,
+            rendimiento: "",
+            secado: "",
+            imagen: farbe(foto),
+            referencial: false,
+            respaldo: ""
+        };
+    }
 
     const CODIGO_EXTENSION = "C-9000-54";
 
@@ -355,19 +377,48 @@ const PRODUCTOS_SAE = (() => {
         ["Extensión Aluminio Expert", "2.4 m", "AL", "Extensión de aluminio, ultraligera y de alta durabilidad y resistencia.", "aluminio"]
     ];
 
-    const accesorios = EXTENSIONES.map(([nombre, medida, sufijo, uso, foto]) => ({
-        ...datosComunes({ nombre: `${nombre} ${medida}`, categoria: "Accesorios", marcaNombre: "Expert", uso, beneficios: [] }),
-        cve_art: `${CODIGO_EXTENSION}-${sufijo}`,
+    const extensiones = EXTENSIONES.map(([nombre, medida, sufijo, uso, foto]) => articuloExpert({
+        categoria: "Accesorios", nombre, medida, uso,
         codigo: CODIGO_EXTENSION,
-        presentacion: medida,
-        etiqueta: "Medida",
-        orden: 0,
-        rendimiento: "",
-        secado: "",
-        imagen: `https://www.farbeint.com/images/productos/expert/expert-extension-${foto}.jpg`,
-        referencial: false,
-        respaldo: ""
+        cve: `${CODIGO_EXTENSION}-${sufijo}`,
+        foto: `expert/expert-extension-${foto}`
     }));
+
+    const USO_PROFESIONAL = ["Uso profesional", "Para toda clase de pintura", "Reutilizable"];
+    const USO_FELPA = "Antigoteo, con gran absorción y cobertura, puntas recortadas para los bordes, acabado sin pelusas y tubo de polipropileno fundido.";
+
+    const otrosExpert = [
+        {
+            categoria: "Accesorios", nombre: "Maneral Premium Expert", medida: "9\"", codigo: "C-5000-03",
+            uso: "Varilla de 6 mm y jaula de 5 alambres de 2 mm que sujeta mejor la felpa para aplicar parejo. Mango plástico con rosca interna reforzada para extensiones.",
+            beneficios: USO_PROFESIONAL,
+            foto: "expert/expert-premium-maneral-9"
+        },
+        {
+            categoria: "Accesorios", nombre: "Maneral Profesional Aluminio Expert", medida: "9\"", codigo: "C-5000-04",
+            uso: "Varilla de 7 mm y jaula de 5 alambres de 2 mm. Mango plástico antideslizante con rosca interna reforzada para extensiones.",
+            beneficios: USO_PROFESIONAL,
+            foto: "expert/expert-profesional-aluminio-maneral-9"
+        },
+        {
+            categoria: "Felpas", nombre: "Felpa Premium Expert Antigoteo", medida: "1/2\" x 9\"", codigo: "C-4040-07",
+            uso: USO_FELPA,
+            beneficios: ["Superficies lisas y medias", "Lavable y reutilizable", "Para toda clase de pinturas"],
+            foto: "do_it/everydary-felpa-antigoteo-1-2-9"
+        },
+        {
+            categoria: "Felpas", nombre: "Felpa Premium Expert", medida: "1 1/4\" x 9\"", codigo: "C-4040-03",
+            uso: USO_FELPA,
+            beneficios: ["Superficies rugosas", "Lavable y reutilizable", "Para toda clase de pinturas"],
+            foto: "do_it/everydary-felpa-1-1_4-9"
+        },
+        {
+            categoria: "Masking Tape", nombre: "Masking Tape Azul Expert", medida: "36 mm x 25 m", codigo: "C-620006-15",
+            uso: "Cinta azul de adherencia firme y rápida, fácil de retirar. No deja pasar la pintura ni permite que se acumule.",
+            beneficios: ["Uso automotriz"],
+            foto: "expert/expert-masking-type-azul"
+        }
+    ].map(articuloExpert);
 
     /* ------------------------------ Artículos ------------------------------- */
 
@@ -418,6 +469,6 @@ const PRODUCTOS_SAE = (() => {
     );
 
     // `codigo` es lo que ve el cliente; normalmente es igual a `cve_art`
-    return [...pinturas, ...herramientas, ...accesorios]
+    return [...pinturas, ...herramientas, ...extensiones, ...otrosExpert]
         .map(articulo => ({ codigo: articulo.cve_art, ...articulo }));
 })();
