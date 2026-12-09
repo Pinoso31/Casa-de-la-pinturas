@@ -222,7 +222,41 @@ const Catalogo = (() => {
 
     /* --------------------------- Filtros y búsqueda ----------------------- */
 
+    /* ----------------------------- Skeleton loader ------------------------ */
+
+    // La búsqueda es inmediata: la pausa evita que los resultados salten con
+    // cada letra y deja ver las tarjetas de carga
+    const ESPERA_BUSQUEDA = 350;
+    let temporizadorBusqueda;
+
+    function crearEsqueleto() {
+        document.getElementById("catalog-skeleton").innerHTML = `
+            <div class="skeleton-card">
+                <div class="skeleton skeleton-card__image"></div>
+                <div class="skeleton skeleton-card__title"></div>
+            </div>
+        `.repeat(6);
+    }
+
+    function alternarEsqueleto(visible) {
+        document.getElementById("catalog-skeleton").hidden = !visible;
+        document.getElementById("products-grid").hidden = visible;
+    }
+
+    /** Muestra las tarjetas de carga y ejecuta la búsqueda al dejar de escribir */
+    function programarBusqueda(buscar) {
+        clearTimeout(temporizadorBusqueda);
+        alternarEsqueleto(true);
+        document.getElementById("catalog-empty").hidden = true;
+        document.getElementById("catalog-count").textContent = "Buscando…";
+        temporizadorBusqueda = setTimeout(buscar, ESPERA_BUSQUEDA);
+    }
+
     function aplicarFiltros() {
+        // Una pestaña o "Ver todo" adelantan la búsqueda pendiente
+        clearTimeout(temporizadorBusqueda);
+        alternarEsqueleto(false);
+
         const deLaLinea = grupos.filter(g => estado.linea === "todos" || g.linea.id === estado.linea);
         const resultado = Buscador.buscar(deLaLinea, estado.busqueda);
 
@@ -277,12 +311,19 @@ const Catalogo = (() => {
 
         document.getElementById("catalog-search").addEventListener("input", evento => {
             estado.busqueda = evento.target.value;
-            // Al escribir se busca en todo el catálogo; luego una pestaña puede acotar
-            if (estado.busqueda.trim() && estado.linea !== "todos") {
-                seleccionarLinea("todos");
-            } else {
+            // Al borrar el texto se vuelve al catálogo sin espera
+            if (!estado.busqueda.trim()) {
                 aplicarFiltros();
+                return;
             }
+            // Al escribir se busca en todo el catálogo; luego una pestaña puede acotar
+            programarBusqueda(() => {
+                if (estado.linea !== "todos") {
+                    seleccionarLinea("todos");
+                } else {
+                    aplicarFiltros();
+                }
+            });
         });
 
         document.getElementById("catalog-reset").addEventListener("click", () => {
@@ -314,6 +355,7 @@ const Catalogo = (() => {
         grid.innerHTML = grupos.map(crearTarjeta).join("");
 
         crearPestanas();
+        crearEsqueleto();
         configurarDetalle();
         configurarEventos();
         seleccionarLinea("todos");
