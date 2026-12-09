@@ -26,7 +26,8 @@ const Buscador = (() => {
         "Aceite": "pintura esmalte",
         "Anticorrosivo": "pintura metal hierro",
         "Brochas": "pulgadas",
-        "Felpas": "pulgadas rodillo"
+        "Felpas": "pulgadas rodillo",
+        "Accesorios": "extensiones extensor rodillo"
     };
 
     // Igual que las anteriores, según una palabra del nombre

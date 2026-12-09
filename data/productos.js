@@ -11,11 +11,15 @@
 
    NÚMEROS DE LÍNEA
      Pinturas: tomados del número de serie de Modelo (70MZ -> 70).
-     Brochas y felpas: 701 a 704 y 801 son PROVISIONALES, el fabricante no
+     Corona: número de serie de pinturascorona.com (27XX -> 27).
+     Brochas y felpas: 701 a 703 y 801 son PROVISIONALES, el fabricante no
      publica número de línea. En ellas el final del código es la medida.
+     Extensiones: comparten el código C-9000-54. `cve_art` lleva un sufijo
+     interno para distinguirlas; al cliente se le muestra `codigo`.
 
    IMÁGENES
-     Fotos por presentación de sinsa.com.ni; el resto, de pinturasmodelo.com.
+     Fotos por presentación de sinsa.com.ni; el resto, de pinturasmodelo.com,
+     pinturascorona.com y farbeint.com.
      Se cargan desde esos sitios. Si una falla, se usa la de respaldo.
      `referencial: true` = la foto no corresponde exactamente a ese tamaño.
 
@@ -39,17 +43,60 @@ const PRODUCTOS_SAE = (() => {
         "Madera": "assets/productos/esmalte.svg",
         "Especialidades": "assets/productos/vinilica.svg",
         "Brochas": "assets/productos/brocha.svg",
-        "Felpas": "assets/productos/felpa.svg"
+        "Felpas": "assets/productos/felpa.svg",
+        "Accesorios": "assets/productos/felpa.svg"
     };
 
     const oficial = ruta => `https://www.pinturasmodelo.com/images/productos/${ruta}`;
     const tienda = ruta => `https://b2csinsa.vteximg.com.br/arquivos/ids/${ruta}`;
+    const corona = ruta => `https://www.pinturascorona.com/images/productos/${ruta}`;
 
     /* ------------------------------- Pinturas -------------------------------
        fotos: una por tamaño, si existe. cuartoReferencial: la foto del cuarto
-       muestra la etiqueta de galón.
+       muestra la etiqueta de galón. tamanos: solo si no se venden los tres.
+       agotado: presentaciones fuera de stock.
        ---------------------------------------------------------------------- */
     const PINTURAS = [
+        /* Corona (marca principal) */
+        {
+            marca: "C", numero: "27", categoria: "Látex", nombre: "Dura Látex",
+            oficial: corona("latex/dura-2024.png"),
+            fotos: { galon: corona("latex/dura-2024.png"), cubeta: corona("latex/dura-galon.jpg") },
+            tamanos: ["galon", "cubeta"],
+            uso: "Paredes interiores, trabajos en madera y cielos: tabla yeso, repello, mampostería y cernido.",
+            beneficios: ["Súper cubritiva", "Buen rendimiento", "Alta blancura", "Acabado fino"],
+            rendimiento: "",
+            secado: ""
+        },
+        {
+            marca: "C", numero: "22", categoria: "Látex", nombre: "Clásica Látex",
+            oficial: corona("latex/clasica-2024.png"),
+            fotos: { galon: corona("latex/clasica-2024.png") },
+            tamanos: ["galon", "cubeta"],
+            uso: "Paredes interiores y exteriores protegidas: madera, ladrillo, block, repello y concreto.",
+            beneficios: ["Buen desempeño a muy buen precio", "Acabado mate"],
+            rendimiento: "19 m² por galón a una mano",
+            secado: "Al tacto en 30 minutos; repintado de 1 a 2 horas"
+        },
+        {
+            marca: "C", numero: "26", categoria: "Aceite", nombre: "Dura Esmalte",
+            oficial: corona("esmalte/dura.png"),
+            fotos: { galon: corona("esmalte/dura.png") },
+            uso: "Madera, metal y mampostería, en superficies nuevas o ya pintadas.",
+            beneficios: ["Alto brillo", "Acabado liso", "Resistente", "Amplia variedad de colores"],
+            rendimiento: "19 m² por galón a una mano",
+            secado: "Al tacto de 2 a 4 horas; repintado a las 12 horas"
+        },
+        {
+            marca: "C", numero: "28", categoria: "Anticorrosivo", nombre: "Dura Anticorrosivo",
+            oficial: corona("anticorrosivo/dura.png"),
+            fotos: { galon: corona("anticorrosivo/dura.png") },
+            uso: "Puertas, portones, balcones, muebles metálicos y techos de lámina.",
+            beneficios: ["Anticorrosivo resistente", "Alto brillo", "Colores industriales"],
+            rendimiento: "21 m² por galón a una mano",
+            secado: "Al tacto de 2 a 4 horas; repintado a las 16 horas"
+        },
+
         /* Látex */
         {
             marca: "M", numero: "70", categoria: "Látex", nombre: "Acrílica Universal",
@@ -194,33 +241,12 @@ const PRODUCTOS_SAE = (() => {
             rendimiento: "30 m² por galón a una mano",
             secado: "Al tacto de 5 a 15 minutos; total 1 hora"
         },
-        {
-            marca: "M", numero: "180", categoria: "Madera", nombre: "Tinte para Madera",
-            oficial: oficial("universal/tinte-para-madera.jpg"),
-            fotos: {
-                cuarto: tienda("1002508/130293260-1.jpg?v=639304771475500000"),
-                galon: tienda("1002502/130293198-1.jpg?v=639304770936270000")
-            },
-            cuartoReferencial: true,
-            uso: "Superficies de madera que no estén expuestas a la intemperie.",
-            beneficios: ["Muy buena penetración", "Acentúa el color de la madera", "Listo para aplicar", "Diversidad de colores"],
-            rendimiento: "",
-            secado: "Al tacto en 5 minutos; total 1 hora"
-        },
 
         /* Especialidades */
         {
-            marca: "M", numero: "5504", categoria: "Especialidades", nombre: "Verde Pizarra",
-            oficial: oficial("universal/verdepizarra.jpg"),
-            fotos: {},
-            uso: "Elaboración de pizarras sobre madera o concreto liso en interiores.",
-            beneficios: ["Facilita escribir con tiza", "Buen contraste para la lectura", "Se puede lavar", "Gran adherencia"],
-            rendimiento: "53 m² por galón a una mano",
-            secado: "Al tacto de 45 a 50 minutos; lista para usar en 72 horas"
-        },
-        {
             marca: "M", numero: "45", categoria: "Especialidades", nombre: "Sellador de Pared",
             oficial: oficial("universal/sellador-universal-de-paredes.jpg"),
+            agotado: ["cuarto"],
             fotos: {
                 galon: tienda("841662/130293147-1.jpg?v=639130499851500000"),
                 cubeta: tienda("969095/100414745-1.jpg?v=639246569255700000")
@@ -245,6 +271,7 @@ const PRODUCTOS_SAE = (() => {
         {
             marca: "M", numero: "20", categoria: "Especialidades", nombre: "Pintura para Tráfico",
             oficial: oficial("especialidades/trafico-amarillo.jpg"),
+            tamanos: ["galon", "cubeta"],
             fotos: {
                 galon: tienda("632663/125316519-1.jpg?v=638956171435970000"),
                 cubeta: tienda("946991/100426279-1.jpg?v=639190506638170000")
@@ -257,7 +284,7 @@ const PRODUCTOS_SAE = (() => {
     ];
 
     /* --------------------------- Brochas y felpas ---------------------------
-       medidas: [texto, final del código, foto, número de línea si cambia]
+       medidas: [texto, final del código, foto]
        ---------------------------------------------------------------------- */
     const brocha = ruta => oficial(`brochas/${ruta}.png`);
 
@@ -291,11 +318,10 @@ const PRODUCTOS_SAE = (() => {
         {
             marca: "M", marcaNombre: "Farbe", numero: "703", categoria: "Brochas", nombre: "Brocha Farbe 1\"",
             etiqueta: "Modelo de brocha",
-            uso: "Brocha de 1 pulgada con cabo de madera, en versiones Esperto y Pittore.",
-            beneficios: ["Esperto: filamento claro", "Pittore: filamento negro"],
+            uso: "Brocha de 1 pulgada con cabo de madera, versión Esperto.",
+            beneficios: ["Filamento claro"],
             medidas: [
-                ["Esperto 1\"", "10", tienda("905717/145518097-1.jpg?v=639222400718630000")],
-                ["Pittore 1\"", "10", tienda("902479/145518038-1.jpg?v=639222400716900000"), "704"]
+                ["Esperto 1\"", "10", tienda("905717/145518097-1.jpg?v=639222400718630000")]
             ]
         },
         {
@@ -318,6 +344,31 @@ const PRODUCTOS_SAE = (() => {
         "801": oficial("felpas/expert/WEB-FELPA-EXPERT-ANTIGOTEO-1-2-PLG-X-9-PLG.png")
     };
 
+    /* ------------------------------ Accesorios ------------------------------ */
+
+    const CODIGO_EXTENSION = "C-9000-54";
+
+    // [nombre, medida, sufijo interno, descripción, foto]
+    const EXTENSIONES = [
+        ["Extensión Fibra de Vidrio Expert", "2.4 m", "FV", "Extensión de fibra de vidrio, ligera y de alta durabilidad y resistencia.", "fibra-vidrio"],
+        ["Extensión Metálica Expert", "3.0 m", "MT", "Extensión metálica, de alta durabilidad y resistencia.", "metal"],
+        ["Extensión Aluminio Expert", "2.4 m", "AL", "Extensión de aluminio, ultraligera y de alta durabilidad y resistencia.", "aluminio"]
+    ];
+
+    const accesorios = EXTENSIONES.map(([nombre, medida, sufijo, uso, foto]) => ({
+        ...datosComunes({ nombre: `${nombre} ${medida}`, categoria: "Accesorios", marcaNombre: "Expert", uso, beneficios: [] }),
+        cve_art: `${CODIGO_EXTENSION}-${sufijo}`,
+        codigo: CODIGO_EXTENSION,
+        presentacion: medida,
+        etiqueta: "Medida",
+        orden: 0,
+        rendimiento: "",
+        secado: "",
+        imagen: `https://www.farbeint.com/images/productos/expert/expert-extension-${foto}.jpg`,
+        referencial: false,
+        respaldo: ""
+    }));
+
     /* ------------------------------ Artículos ------------------------------- */
 
     function datosComunes(producto) {
@@ -333,6 +384,7 @@ const PRODUCTOS_SAE = (() => {
     }
 
     const pinturas = PINTURAS.flatMap(producto => TAMANOS.map((tamano, orden) => {
+        if (producto.tamanos && !producto.tamanos.includes(tamano.clave)) return null;
         const propia = producto.fotos[tamano.clave];
         return {
             ...datosComunes(producto),
@@ -340,6 +392,7 @@ const PRODUCTOS_SAE = (() => {
             presentacion: tamano.nombre,
             tamano: tamano.clave,
             orden,
+            agotado: Boolean(producto.agotado && producto.agotado.includes(tamano.clave)),
             rendimiento: producto.rendimiento,
             secado: producto.secado,
             // Sin foto de ese tamaño se muestra la del galón o la oficial
@@ -347,12 +400,12 @@ const PRODUCTOS_SAE = (() => {
             referencial: !propia || (tamano.clave === "cuarto" && Boolean(producto.cuartoReferencial)),
             respaldo: producto.oficial
         };
-    }));
+    })).filter(Boolean);
 
     const herramientas = HERRAMIENTAS.flatMap(producto =>
-        producto.medidas.map(([presentacion, medida, imagen, numero], orden) => ({
+        producto.medidas.map(([presentacion, medida, imagen], orden) => ({
             ...datosComunes(producto),
-            cve_art: `${producto.marca}-${numero || producto.numero}-${medida}`,
+            cve_art: `${producto.marca}-${producto.numero}-${medida}`,
             presentacion,
             etiqueta: producto.etiqueta || "Medida",
             orden,
@@ -364,5 +417,7 @@ const PRODUCTOS_SAE = (() => {
         }))
     );
 
-    return [...pinturas, ...herramientas];
+    // `codigo` es lo que ve el cliente; normalmente es igual a `cve_art`
+    return [...pinturas, ...herramientas, ...accesorios]
+        .map(articulo => ({ codigo: articulo.cve_art, ...articulo }));
 })();

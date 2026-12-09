@@ -20,7 +20,7 @@ const Carrito = (() => {
         try {
             const guardado = JSON.parse(localStorage.getItem(CLAVE_ALMACEN)) || [];
             return guardado
-                .filter(linea => linea && articulos.has(linea.cve_art))
+                .filter(linea => linea && articulos.has(linea.cve_art) && !articulos.get(linea.cve_art).agotado)
                 .map(linea => ({ cve_art: linea.cve_art, cantidad: limitarCantidad(linea.cantidad) }));
         } catch (error) {
             return [];
@@ -48,7 +48,7 @@ const Carrito = (() => {
 
     function agregar(cveArt, cantidad) {
         const articulo = articulos.get(cveArt);
-        if (!articulo) return;
+        if (!articulo || articulo.agotado) return;
 
         const existente = lineas.find(linea => linea.cve_art === cveArt);
         if (existente) {
@@ -58,7 +58,9 @@ const Carrito = (() => {
         }
 
         actualizar();
-        mostrarAviso(`Agregado: ${articulo.descripcion} (${articulo.presentacion})`);
+        // Las extensiones ya llevan la medida en el nombre
+        const medida = articulo.descripcion.endsWith(articulo.presentacion) ? "" : ` (${articulo.presentacion})`;
+        mostrarAviso(`Agregado: ${articulo.descripcion}${medida}`);
     }
 
     function fijarCantidad(cveArt, cantidad) {
@@ -90,7 +92,7 @@ const Carrito = (() => {
                 const nota = articulo.disponible === false ? " _(sobre pedido)_" : "";
                 partes.push(
                     `${++numero}. ${articulo.descripcion} (${articulo.marca})${nota}`,
-                    `   Código: ${articulo.cve_art} | ${articulo.presentacion} | Cantidad: ${linea.cantidad}`
+                    `   Código: ${articulo.codigo} | ${articulo.presentacion} | Cantidad: ${linea.cantidad}`
                 );
             });
         });
@@ -99,7 +101,7 @@ const Carrito = (() => {
             "",
             `Total de artículos: ${total(seleccion)}`,
             "",
-            "Quisiera conocer precios y disponibilidad. Me interesa el descuento especial por visitar y retirar en tienda."
+            "Quisiera conocer precios y disponibilidad."
         );
 
         return partes.join("\n");
@@ -117,7 +119,7 @@ const Carrito = (() => {
                 <img ${atributosImagen(articulo)} alt="" class="cart-item__image">
                 <div class="cart-item__info">
                     <strong>${nombre}</strong>
-                    <span>${escaparHTML(articulo.presentacion)} · ${clave}</span>
+                    <span>${escaparHTML(articulo.presentacion)} · ${escaparHTML(articulo.codigo)}</span>
                     ${articulo.disponible === false ? '<span class="stock stock--pedido">Sobre pedido</span>' : ""}
                     <div class="cart-item__controls">
                         <div class="qty qty--sm">

@@ -12,7 +12,8 @@ const Catalogo = (() => {
         { id: "madera", valor: "Madera" },
         { id: "especialidades", valor: "Especialidades" },
         { id: "brochas", valor: "Brochas" },
-        { id: "felpas", valor: "Felpas" }
+        { id: "felpas", valor: "Felpas" },
+        { id: "accesorios", valor: "Accesorios" }
     ];
 
     const estado = { linea: "todos", busqueda: "" };
@@ -48,7 +49,9 @@ const Catalogo = (() => {
 
         const lista = [...mapa.values()];
         lista.forEach(grupo => grupo.articulos.sort((a, b) => a.orden - b.orden));
-        lista.sort((a, b) => LINEAS.indexOf(a.linea) - LINEAS.indexOf(b.linea));
+        // Dentro de cada línea, primero Corona (marca principal de la tienda)
+        const prioridad = grupo => (grupo.articulos[0].marca === "Corona" ? 0 : 1);
+        lista.sort((a, b) => LINEAS.indexOf(a.linea) - LINEAS.indexOf(b.linea) || prioridad(a) - prioridad(b));
         return lista;
     }
 
@@ -93,7 +96,8 @@ const Catalogo = (() => {
         );
     }
 
-    function textoDisponibilidad({ disponible }) {
+    function textoDisponibilidad({ disponible, agotado }) {
+        if (agotado) return { texto: "Fuera de stock", clase: "stock--pedido" };
         if (disponible === true) return { texto: "En stock", clase: "" };
         if (disponible === false) return { texto: "Sobre pedido", clase: "stock--pedido" };
         return { texto: "Consultar disponibilidad", clase: "stock--consulta" };
@@ -104,10 +108,13 @@ const Catalogo = (() => {
         const articulo = articuloSeleccionado();
         const estado = textoDisponibilidad(articulo);
 
-        detalle.codigo.textContent = articulo.cve_art;
+        detalle.codigo.textContent = articulo.codigo;
         mostrarImagen(articulo);
         detalle.estado.textContent = estado.texto;
         detalle.estado.className = `stock ${estado.clase}`.trim();
+        // Sin existencias no se puede agregar ni cotizar esa presentación
+        detalle.agregar.disabled = Boolean(articulo.agotado);
+        detalle.whatsapp.hidden = Boolean(articulo.agotado);
         actualizarEnlaceCotizacion();
     }
 
@@ -116,6 +123,7 @@ const Catalogo = (() => {
         detalle.uso.textContent = articulo.uso;
         detalle.beneficios.innerHTML = articulo.beneficios
             .map(texto => `<li>${escaparHTML(texto)}</li>`).join("");
+        detalle.beneficios.hidden = !articulo.beneficios.length;
 
         const datos = [["Rendimiento", articulo.rendimiento], ["Secado", articulo.secado]]
             .filter(([, valor]) => valor);
@@ -146,7 +154,7 @@ const Catalogo = (() => {
         detalle.etiqueta.textContent = inicial.etiqueta || "Presentación";
         mostrarCaracteristicas(inicial);
         detalle.opciones.innerHTML = grupoAbierto.articulos.map(articulo => `
-            <label class="option${articulo.disponible === false ? " option--pedido" : ""}">
+            <label class="option${articulo.disponible === false || articulo.agotado ? " option--pedido" : ""}">
                 <input type="radio" name="presentacion" value="${escaparHTML(articulo.cve_art)}"${articulo === inicial ? " checked" : ""}>
                 <span>${escaparHTML(articulo.presentacion)}</span>
             </label>
@@ -181,6 +189,7 @@ const Catalogo = (() => {
             etiqueta: porId("detail-options-label"),
             opciones: porId("detail-options"),
             formulario: porId("detail-form"),
+            agregar: document.querySelector('#detail-form [type="submit"]'),
             cantidad: porId("detail-qty"),
             whatsapp: porId("detail-whatsapp")
         };
