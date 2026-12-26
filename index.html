@@ -320,10 +320,15 @@
                 </fieldset>
 
                 <section class="features" aria-labelledby="detail-features-title">
-                    <h4 id="detail-features-title">Características</h4>
-                    <p id="detail-use"></p>
-                    <ul id="detail-benefits"></ul>
-                    <dl id="detail-specs"></dl>
+                    <details class="accordion">
+                        <summary id="detail-features-title">Características</summary>
+                        <p id="detail-use"></p>
+                        <ul id="detail-benefits"></ul>
+                    </details>
+                    <details class="accordion">
+                        <summary>Rendimiento y secado</summary>
+                        <dl id="detail-specs"></dl>
+                    </details>
                 </section>
 
                 <form class="detail__actions" id="detail-form" novalidate>

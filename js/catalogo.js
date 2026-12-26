@@ -165,6 +165,7 @@ const Catalogo = (() => {
         grupoAbierto.articulos.forEach(articulo => { new Image().src = articulo.imagen; });
         actualizarDetalle();
 
+        detalle.ventana.querySelectorAll("details").forEach(bloque => { bloque.open = false; });
         document.body.classList.add("no-scroll");
         detalle.ventana.showModal();
         detalle.contenido.scrollTop = 0;

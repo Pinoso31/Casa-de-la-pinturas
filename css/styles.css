@@ -1066,6 +1066,37 @@ body.no-scroll {
     color: var(--color-text);
 }
 
+
+/* Acordeón del detalle */
+.accordion {
+    border-top: 1px solid var(--color-border);
+}
+
+.accordion summary {
+    padding: 0.75rem 0;
+    font-weight: 700;
+    color: var(--color-text);
+    cursor: pointer;
+}
+
+.accordion summary:hover {
+    color: var(--color-primary);
+}
+
+.accordion summary:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+.accordion[open] {
+    padding-bottom: 0.75rem;
+}
+
+.accordion:has(dl[hidden]) {
+    display: none;
+}
+
+
 .detail__info {
     display: flex;
     flex-direction: column;
