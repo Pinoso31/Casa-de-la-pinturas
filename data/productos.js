@@ -66,7 +66,8 @@ const PRODUCTOS_SAE = (() => {
             tamanos: ["galon", "cubeta"],
             uso: "Paredes interiores, trabajos en madera y cielos: tabla yeso, repello, mampostería y cernido.",
             beneficios: ["Súper cubritiva", "Buen rendimiento", "Alta blancura", "Acabado fino"],
-            rendimiento: "",
+            rendimiento: "16 m² por galón a una mano",
+            secado: "Al tacto de 40 a 60 minutos; repintado de 2 a 4 horas",
             secado: ""
         },
         {

@@ -116,17 +116,34 @@ const Catalogo = (() => {
         // Sin existencias no se puede agregar ni cotizar esa presentación
         detalle.agregar.disabled = Boolean(articulo.agotado);
         detalle.whatsapp.hidden = Boolean(articulo.agotado);
-        actualizarEnlaceCotizacion();
+        actualizarEnlaceCotizacion()
+        mostrarCaracteristicas(articulo);
     }
 
-    /** Características del producto: son iguales en todas sus presentaciones */
+        /** Cuántos galones trae cada envase */
+    const ENVASES = {
+        cuarto: { galones: 0.25, nombre: "cuarto" },
+        galon: { galones: 1, nombre: "galón" },
+        cubeta: { galones: 5, nombre: "cubeta" }
+    };
+
+    /** Convierte el rendimiento por galón al del envase elegido */
+    function rendimientoPorEnvase({ rendimiento, tamano }) {
+        const envase = ENVASES[tamano];
+        if (!rendimiento || !envase) return rendimiento;
+
+        const metros = Math.round(parseFloat(rendimiento) * envase.galones);
+        return rendimiento.replace(/^.* por galón/, `Aprox. ${metros} m² por ${envase.nombre}`);
+    }
+
+    /** Características del producto: el rendimiento cambia según el envase */
     function mostrarCaracteristicas(articulo) {
         detalle.uso.textContent = articulo.uso;
         detalle.beneficios.innerHTML = articulo.beneficios
             .map(texto => `<li>${escaparHTML(texto)}</li>`).join("");
         detalle.beneficios.hidden = !articulo.beneficios.length;
 
-        const datos = [["Rendimiento", articulo.rendimiento], ["Secado", articulo.secado]]
+        const datos = [["Rendimiento", rendimientoPorEnvase(articulo)], ["Secado", articulo.secado]]
             .filter(([, valor]) => valor);
         detalle.datos.innerHTML = datos
             .map(([nombre, valor]) => `<div><dt>${nombre}</dt><dd>${escaparHTML(valor)}</dd></div>`).join("");
@@ -153,7 +170,7 @@ const Catalogo = (() => {
         detalle.nombre.textContent = grupoAbierto.descripcion;
         detalle.imagen.alt = grupoAbierto.descripcion;
         detalle.etiqueta.textContent = inicial.etiqueta || "Presentación";
-        mostrarCaracteristicas(inicial);
+       
         detalle.opciones.innerHTML = grupoAbierto.articulos.map(articulo => `
             <label class="option${articulo.disponible === false || articulo.agotado ? " option--pedido" : ""}">
                 <input type="radio" name="presentacion" value="${escaparHTML(articulo.cve_art)}"${articulo === inicial ? " checked" : ""}>
